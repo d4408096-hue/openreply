@@ -14,6 +14,18 @@ export function requireEnv(name: string): string {
   return readEnv(name);
 }
 
+/**
+ * Prefer Vercel's Upstash integration variable when it is present, while
+ * retaining REDIS_URL for local development and other hosting providers.
+ */
+export function getRedisUrl(): string {
+  const value = process.env.OPENREPLY_REDIS_URL || process.env.REDIS_URL;
+  if (!value) {
+    throw new Error("REDIS_URL or OPENREPLY_REDIS_URL environment variable is required");
+  }
+  return value;
+}
+
 export function getBaseUrl(): string {
   return process.env.NEXTAUTH_URL ?? "http://localhost:3000";
 }
@@ -132,9 +144,13 @@ export const serverEnvSchema = z.object({
   NEXTAUTH_URL: z.string().url(),
   NEXTAUTH_SECRET: z.string().min(16),
   DATABASE_URL: z.string().min(1),
-  REDIS_URL: z.string().min(1),
+  REDIS_URL: z.string().min(1).optional(),
+  OPENREPLY_REDIS_URL: z.string().min(1).optional(),
   ENCRYPTION_KEY: z.string().regex(HEX_32_BYTE),
-});
+}).refine(
+  (env) => Boolean(env.OPENREPLY_REDIS_URL || env.REDIS_URL),
+  { path: ["REDIS_URL"], message: "REDIS_URL or OPENREPLY_REDIS_URL is required" }
+);
 
 export function validateCoreEnv() {
   return serverEnvSchema.parse(process.env);

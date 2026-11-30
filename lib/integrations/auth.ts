@@ -13,8 +13,9 @@ let redis: Redis | undefined;
 let connecting: Promise<unknown> | undefined;
 
 async function limiter() {
-  if (!process.env.REDIS_URL) throw new ApiError("Integration rate limiter unavailable", 503);
-  redis ??= new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1, enableOfflineQueue: false, lazyConnect: true,
+  const redisUrl = process.env.OPENREPLY_REDIS_URL || process.env.REDIS_URL;
+  if (!redisUrl) throw new ApiError("Integration rate limiter unavailable", 503);
+  redis ??= new Redis(redisUrl, { maxRetriesPerRequest: 1, enableOfflineQueue: false, lazyConnect: true,
     connectTimeout: 3000, retryStrategy: () => null });
   // Prevent connection errors from being logged with infrastructure details.
   if (!redis.listenerCount("error")) redis.on("error", () => undefined);

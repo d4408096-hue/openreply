@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import {
   getEncryptionKeyHex,
   getMetaGraphApiVersion,
+  getRedisUrl,
   getMissingInstagramOAuthEnv,
   isDemoHostname,
   isEmailAllowedToSignIn,
@@ -16,6 +17,21 @@ describe("environment helpers", () => {
   it("requires missing variables", () => {
     expect(() => requireEnv("MISSING_TEST_ENV")).toThrow(
       "MISSING_TEST_ENV environment variable is required"
+    );
+  });
+
+  it("prefers the Vercel Upstash integration URL and falls back to REDIS_URL", () => {
+    vi.stubEnv("REDIS_URL", "rediss://legacy.example:6379");
+    vi.stubEnv("OPENREPLY_REDIS_URL", "rediss://integration.example:6379");
+    expect(getRedisUrl()).toBe("rediss://integration.example:6379");
+
+    vi.stubEnv("OPENREPLY_REDIS_URL", "");
+    expect(getRedisUrl()).toBe("rediss://legacy.example:6379");
+  });
+
+  it("requires one of the supported Redis URL variables", () => {
+    expect(() => getRedisUrl()).toThrow(
+      "REDIS_URL or OPENREPLY_REDIS_URL environment variable is required"
     );
   });
 
