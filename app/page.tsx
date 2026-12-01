@@ -24,6 +24,7 @@ import { Reveal, TaglineReveal } from "@/components/site/reveal";
 import { SiteFooter, SiteHeader, siteClass } from "@/components/site/shell";
 import { SponsorCredit } from "@/components/site/sponsor";
 import { DemoNotice } from "@/components/demo-notice";
+import { isPublicDemoHost } from "@/lib/env";
 import "./site.css";
 
 export const metadata: Metadata = {
@@ -88,7 +89,11 @@ const faqs: Array<{ q: string; a: React.ReactNode }> = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const isDemo = await isPublicDemoHost();
+  const primaryActionHref = isDemo ? SETUP_DOCS_URL : "/login";
+  const primaryActionLabel = isDemo ? "Set up OpenReply" : "Start using OpenReply";
+
   return (
     <div id="top" className={siteClass}>
       <a className="skip button-sm" href="#main">
@@ -108,8 +113,8 @@ export default function Home() {
             sends them a DM automatically. Free, open source, self-hosted.
           </p>
           <div className="hero-actions">
-            <a className="btn btn-primary btn-lg button-md" href={SETUP_DOCS_URL}>
-              Set up OpenReply <ArrowUpRightIcon />
+            <a className="btn btn-primary btn-lg button-md" href={primaryActionHref}>
+              {primaryActionLabel} <ArrowUpRightIcon />
             </a>
             <a className="link button-sm" href="#how">
               See how it works <ArrowDownIcon />
@@ -540,8 +545,8 @@ export default function Home() {
               Clone it, connect Instagram, and write your first reply.
             </p>
             <div className="hero-actions">
-              <a className="btn btn-primary btn-lg button-md" href={SETUP_DOCS_URL}>
-                Set up OpenReply <ArrowUpRightIcon />
+              <a className="btn btn-primary btn-lg button-md" href={primaryActionHref}>
+                {primaryActionLabel} <ArrowUpRightIcon />
               </a>
               <a className="link button-sm" href={GITHUB_URL}>
                 Star on GitHub <ArrowUpRightIcon />
